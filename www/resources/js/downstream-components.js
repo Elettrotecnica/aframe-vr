@@ -172,8 +172,6 @@ window.AFRAME.registerComponent('oacs-change-listener', {
  * without dependencies on networked-aframe.
  */
 
-const SOUND_EVENT = new Event('mediastream-loud');
-
 window.AFRAME.registerComponent('mediastream-sound', {
   schema: {
     streamName: { default: 'audio' },
@@ -184,8 +182,7 @@ window.AFRAME.registerComponent('mediastream-sound', {
     },
     maxDistance: { default: 10000 },
     refDistance: { default: 1 },
-    rolloffFactor: { default: 1 },
-    emitSoundEvents: {type: 'boolean', default: true}
+    rolloffFactor: { default: 1 }
   },
 
   init: function () {
@@ -203,14 +200,9 @@ window.AFRAME.registerComponent('mediastream-sound', {
 
     this._setupSound();
     this._setupAudio();
-    this._setupListener();
   },
 
   update (oldData) {
-    if (this.data.emitSoundEvents && !this.analyser) {
-      this._setupListener();
-    }
-
     if (oldData.positional !== this.data.positional) {
       if (this.stream) {
         this.sound.disconnect();
@@ -238,12 +230,6 @@ window.AFRAME.registerComponent('mediastream-sound', {
       this.audioEl.load();
     }
 
-    if (this.analyser) {
-      this.audioEventSource?.disconnect(this.analyser);
-      this.audioEventSource = this.analyser.context.createMediaStreamSource(stream);
-      this.audioEventSource.connect(this.analyser);
-    }
-
     this.stream = stream;
   },
 
@@ -258,9 +244,6 @@ window.AFRAME.registerComponent('mediastream-sound', {
       this.audioEl.srcObject = null;
       this.audioEl.load();
     }
-
-    this.audioEventSource?.disconnect(this.analyser);
-    this.audioEventSource = null;
 
     this.stream = null;
   },
@@ -298,52 +281,9 @@ window.AFRAME.registerComponent('mediastream-sound', {
     }
   },
 
-  _setupListener() {
-    //
-    // Create a low-resolution analyser that will report about the
-    // volume of our stream.
-    //
-    const audioContext = new window.AudioContext();
-    this.analyser = audioContext.createAnalyser();
-    this.analyser.minDecibels = -80;
-    this.analyser.maxDecibels = -20;
-    this.analyser.fftSize = 32;
-    this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
-    this.ratio = 0;
-  },
-
   remove () {
     this.unSetMediaStream();
     this.el.removeObject3D(this.attrName);
-  },
-
-  tick: function (time, delta) {
-    if (!this.audioEventSource) {
-      return;
-    }
-
-    //
-    // Get the current volume as a number between 0 and 1.
-    //
-    let maxByteFrequencyData = 0;
-    this.analyser.getByteFrequencyData(this.dataArray);
-    for (const d of this.dataArray) {
-      if (d > maxByteFrequencyData) {
-        maxByteFrequencyData = d;
-        if (maxByteFrequencyData === 255) {
-          break;
-        }
-      }
-    }
-    const ratio = maxByteFrequencyData / 255;
-    //
-    // If the volume changed significantly, emit an event.
-    //
-    if (ratio < this.ratio - 0.1 ||
-        ratio > this.ratio + 0.1) {
-      this.ratio = ratio;
-      this.el.dispatchEvent(SOUND_EVENT);
-    }
   }
 });
 
@@ -855,6 +795,7 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
       // TODO: right now we assume audio to be positional.
       element.setAttribute('mediastream-sound', '');
       element.components['mediastream-sound'].setMediaStream(stream);
+      element.components['vrm-lipsync']?.setStream(stream);
     }
   },
 
@@ -898,6 +839,7 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
       element.components['video-texture-target']?.clearMediaStream();
     } else {
       element.components['mediastream-sound']?.unSetMediaStream();
+      element.components['vrm-lipsync']?.node?.disconnect();
     }
   },
 
