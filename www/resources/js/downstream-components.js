@@ -871,9 +871,6 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
     //
     if (!feed) { return; }
 
-    const element = this._feedToEntity(feed);
-    if (!element) { return; }
-
     //
     // See if we already have this track.
     //
@@ -885,6 +882,9 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
     } else {
       remoteTracks.push(track);
     }
+
+    const element = this._feedToEntity(feed);
+    if (!element) { return; }
 
     this._attachTrack(element, track);
   },
@@ -1507,19 +1507,18 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
   },
 
   _attachTracksOnNewEntities: function () {
-    const self = this;
     //
     // We might have gotten the tracks already for element that are
     // still not part of the scene. We detect whenever a new element
     // is attached to the scene, check if this has tracks belonging to
     // it and attach them.
     //
-    this.el.sceneEl.addEventListener('child-attached', function (e) {
-      const element = e.detail.el;
-      const elementTracks = self.remoteTracks[element.id];
+    this.el.sceneEl.addEventListener('child-attached', (evt) => {
+      const element = evt.detail.el;
+      const elementTracks = this.remoteTracks[element.id];
       if (elementTracks) {
         for (const track of elementTracks) {
-          self._attachTrack(element, track);
+          this._attachTrack(element, track);
         }
       }
     });
