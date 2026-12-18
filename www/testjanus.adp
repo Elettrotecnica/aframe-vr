@@ -12,8 +12,8 @@
       function createRoom() {
 	  return new JanusVideoRoom({
 	      server: '@janus_url@',
-	      room: @package_id@,
-	      pin: '1234',
+	      room: @janus_room@,
+	      pin: '@janus_room_pin@',
 	      display: '@user_id@',
 	      logLevel: 'info'
 	  });

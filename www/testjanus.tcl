@@ -9,3 +9,6 @@ if {$janus_url eq ""} {
         set janus_url wss://localhost:8088/janus
     }
 }
+
+set janus_room [parameter::get -package_id $package_id -parameter janus_room]
+set janus_room_pin [parameter::get -package_id $package_id -parameter janus_room_pin]
