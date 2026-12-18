@@ -1,6 +1,3 @@
-await import('https://cdn.jsdelivr.net/npm/webrtc-adapter@8.2.3/out/adapter.min.js');
-await import('https://cdn.jsdelivr.net/gh/meetecho/janus-gateway@v1.4.7/html/demos/janus.min.js');
-
 /**
  * JanusVideoRoom
  * --------------
