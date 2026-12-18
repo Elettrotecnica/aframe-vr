@@ -11,9 +11,9 @@
     <script>
       function createRoom() {
 	  return new JanusVideoRoom({
-	      server: 'wss://your-janus/ws',
-	      room: 1234,
-	      display: 'bob',
+	      server: 'wss://localhost:8088/janus/ws',
+	      room: <% ad_conn package_id %>,
+	      display: '<% ad_conn user_id %>',
 	      logLevel: 'info'
 	  });
       }
