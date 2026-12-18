@@ -12,8 +12,8 @@
       function createRoom() {
 	  return new JanusVideoRoom({
 	      server: 'wss://localhost:8088/janus/ws',
-	      room: <% ad_conn package_id %>,
-	      display: '<% ad_conn user_id %>',
+	      room: @package_id@,
+	      display: '@user_id@',
 	      logLevel: 'info'
 	  });
       }
