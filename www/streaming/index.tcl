@@ -59,10 +59,9 @@ aframe_vr::room::require
 set janus_room [parameter::get -package_id $package_id -parameter janus_room]
 set janus_room_pin [parameter::get -package_id $package_id -parameter janus_room_pin]
 
-template::head::add_javascript \
-    -src https://cdnjs.cloudflare.com/ajax/libs/webrtc-adapter/8.1.1/adapter.min.js
-template::head::add_javascript \
-    -src /[ad_conn package_key]/resources/js/janus.js
+::template::head::add_javascript -src "https://cdn.jsdelivr.net/npm/webrtc-adapter@8.1.1/out/adapter.min.js" -order 0
+::template::head::add_javascript -src "https://cdn.jsdelivr.net/gh/meetecho/janus-gateway@v1.3.2/html/demos/janus.min.js" -order 1
+
 template::head::add_javascript \
     -src index.js
 
