@@ -3,6 +3,11 @@
     <script src="https://cdn.jsdelivr.net/npm/webrtc-adapter@8.2.3/out/adapter.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/meetecho/janus-gateway@v1.4.7/html/demos/janus.min.js"></script>
     <script src="/resources/aframe-vr/js/janus-videoroom.js"></script>
+  </head>
+  <body>
+    <video id="local" autoplay playsinline muted></video>
+    <div id="remotes"></div>
+    <button id="mute">Mute</button> <button id="leave">Leave</button>
     <script>
       function createRoom() {
 	  return new JanusVideoRoom({
@@ -82,10 +87,5 @@
       for (const feed of room.feeds) console.log(feed.id, feed.display);   // array of copies
       for (const s of room.remoteStreams) console.log(s.mid, s.kind);      // array of copies
     </script>
-  </head>
-  <body>
-    <video id="local" autoplay playsinline muted></video>
-    <div id="remotes"></div>
-    <button id="mute">Mute</button> <button id="leave">Leave</button>
   </body>
 </html>
