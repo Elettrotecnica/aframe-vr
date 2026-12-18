@@ -84,6 +84,7 @@ class JanusVideoRoom {
     if (typeof Janus === 'undefined') throw new Error('JanusVideoRoom: janus.js is not loaded');
     if (!options.server) throw new Error('JanusVideoRoom: "server" is required');
     if (options.room === undefined || options.room === null) throw new Error('JanusVideoRoom: "room" is required');
+    if (options.pin === undefined || options.pin === null) throw new Error('JanusVideoRoom: "pin" is required');
 
     this.#opts = {
       display: 'anonymous',
@@ -307,6 +308,7 @@ class JanusVideoRoom {
     this.#send(this.#publisher, {
       request: 'join',
       room: this.#opts.room,
+      pin: this.#opts.pin,
       ptype: 'publisher',
       display: this.#opts.display,
     }).catch(pending.reject);
@@ -567,6 +569,7 @@ class JanusVideoRoom {
       this.#send(handle, {
         request: 'join',
         room: this.#opts.room,
+	pin: this.#opts.pin,
         ptype: 'subscriber',
         streams,
         use_msid: this.#opts.useMsid,
