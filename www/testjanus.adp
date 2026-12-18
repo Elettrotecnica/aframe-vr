@@ -13,7 +13,7 @@
 	  return new JanusVideoRoom({
 	      server: '@janus_url@',
 	      room: @package_id@,
-	      pin: 1234,
+	      pin: '1234',
 	      display: '@user_id@',
 	      logLevel: 'info'
 	  });
