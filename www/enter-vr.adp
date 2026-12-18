@@ -609,6 +609,7 @@
 
       </if>
       <if @webrtc_p;literal@ true>
+	const camera = document.querySelector('a-camera');
 	const webRTCStatusElement = document.querySelector('#webrtc-status');
 	const webRTCConnectionStatusElement = document.querySelector('#webrtc-connection-status');
 	const audioMeterElement = document.querySelector('#audiometer');
