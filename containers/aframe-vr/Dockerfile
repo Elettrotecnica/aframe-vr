@@ -1,5 +1,7 @@
 FROM gustafn/openacs:latest-trixie
 
+ARG BRANCH=main
+# At the time of writing, openacs main is a requirement.
 ARG OACS_TAG=main
 
 RUN apt-get update && apt-get install -y git make ${SYSTEM_PKGS} \
@@ -17,7 +19,7 @@ RUN apt-get update && apt-get install -y git make ${SYSTEM_PKGS} \
     && git clone --single-branch --branch "main" \
          https://github.com/Elettrotecnica/aframe-vr.git \
          /var/www/openacs/packages/aframe-vr \
-    && git clone --single-branch --branch "main" \
+    && git clone --single-branch --branch "${BRANCH}" \
          https://github.com/Elettrotecnica/openacs-w3css-theme.git \
          /var/www/openacs/packages/openacs-w3css-theme \
     && /scripts/get-naviserver-modules.sh -m websocket -i \
