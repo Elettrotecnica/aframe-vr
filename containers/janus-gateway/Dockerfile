@@ -51,8 +51,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /usr/local/src
-RUN git clone "${JANUS_REPO}" janus-gateway \
-    && git -C janus-gateway checkout "${JANUS_VERSION}"
+RUN git clone --single-branch --branch \
+      "${JANUS_VERSION}" "${JANUS_REPO}" janus-gateway
 
 WORKDIR /usr/local/src/janus-gateway
 RUN sh autogen.sh \
