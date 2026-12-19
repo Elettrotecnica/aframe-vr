@@ -159,49 +159,6 @@ These examples can also be used as a reference to provide new ones.
 
 ## Installation
 
-### Install OpenACS
-To have OpenACS running on your machine, follow the instructions at
-https://openacs.org/xowiki/naviserver-openacs
-
-### Install the package
-
-In your OpenACS packages folder:
-```
-cd /<your-openacs-path>/packages/
-git clone https://github.com/Elettrotecnica/aframe-vr.git
-```
-
-Then on a browser:
-1. Go to the homepage of your server
-2. Log in as administrator
-3. Click on "Install more packages"
-4. In the section "Install from Local File System", click on Install
-5. Select aframe-vr for installation
-6. In the next page, click on "Install packages"
-7. Restart your instance
-
-The package can be instantiated multiple times. Each instance carries
-its own parameters and configuration, so it is possible to host
-different kinds of experiences and to target different user groups.
-
-### (Optional) Install Janus
-
-In order to support streaming multimedia content to the VR experience
-and audio chat among peers, we integrate with [Janus WebRTC
-Server](https://janus.conf.meetecho.com/).
-
-Follow the intructions at https://github.com/meetecho/janus-gateway
-and ensure that the (multistream) [VideoRoom
-plugin](https://janus.conf.meetecho.com/docs/videoroom.html) is
-enabled.
-
-aframe-vr will automatically require a Janus video room for every
-mounted package instance that is configured to utilize WebRTC. The
-room can also be configured in advance in case we do not want or
-cannot create rooms dynamically. See the "Room Settings" page of any
-package instance and refer to the code in
-[janus-videoroom-procs.tcl](https://github.com/Elettrotecnica/aframe-vr/blob/main/tcl/janus-videoroom-procs.tcl)
-and
-[room-procs.tcl](https://github.com/Elettrotecnica/aframe-vr/blob/main/tcl/room-procs.tcl)
-for more information.
-
+We provide a [Compose File](./containers) that will install OpenACS
+together with this package and all the components needed to start
+playing around, including a Janus Gateway.

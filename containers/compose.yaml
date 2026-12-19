@@ -1,0 +1,207 @@
+# SPDX-License-Identifier: MPL-2.0
+#
+# oacs-db-inclusive example, extended with a Janus WebRTC server and adapted
+# to run rootless (unprivileged users inside all containers).
+#
+# Runs:
+#   - openacs (aframe-vr, derived from gustafn/openacs, built from ./aframe-vr)
+#   - postgres (local db)
+#   - janus-gateway (WebRTC server with the VideoRoom plugin, built from ./janus-gateway)
+#
+# Before the first start, create the secret files (once):
+#
+#       ./create-secrets.sh
+#
+# There is no HTTPS. This should be handled by a proxy service, or an
+# Ingress or similar if you are on Kubernetes.
+#
+# OpenACS listens on port 8000 inside the container and is published
+# on the same port 8000 on the host. This is deliberately not
+# configurable: with the same port on both sides,
+# "http://localhost:8000" means the same thing for the browser and for
+# code running inside the openacs container. This is because we need
+# to reach janus by proxing it, and the URL msut be the same for
+# NaviServer and for our clients.
+#
+# Stack-level parameters (optional):
+#   TZ                 default: Europe/Vienna
+#   hostname           default: localhost      (OpenACS hostname)
+#
+#   ipaddress          default: 127.0.0.1      (host bind for IPv4)
+#   ipv6address        default: ::1            (host bind for IPv6)
+#
+#   secretsdir         default: ./secrets      (host directory with the secret files:
+#                                               psql_password, cluster_secret, parameter_secret)
+#
+#   nsdconfig          default: /usr/local/ns/conf/openacs-config.tcl
+#
+#   db_name            default: openacs
+#   db_user            default: openacs
+#   db_host            default: postgres
+#   db_port            default: 5432
+#
+# Janus parameters (optional):
+#   janus_version           default: master          (git tag/commit to build; pin a tested one)
+#   janus_httpport          default: 8088            (host port -> Janus REST API)
+#   janus_wsport            default: 8188            (host port -> Janus WebSockets API)
+#   janus_rtp_port_range    default: 20000-20199     (UDP range for media, published 1:1 on the host)
+#   janus_public_ip         default: 127.0.0.1       (IP the BROWSER uses to reach Janus media;
+#                                                     advertised as ICE candidate)
+#
+# Optional Janus settings without a variable (JANUS_API_SECRET and
+# JANUS_CORS_ALLOW_ORIGIN) are commented out in the janus-gateway service.
+#
+# Tailoring:
+#   - From the openacs container, Janus is reachable on the compose network
+#     at http://janus:8088/janus (REST) and ws://janus:8188 (WebSockets).
+#   - Behind a TLS-terminating proxy, NaviServer must be told to trust the
+#     proxy headers (reverse proxy mode / trusted servers). Check the variable
+#     names in openacs-config.tcl and set them under "environment:" of openacs.
+#   - Host paths for the volumes (e.g. hostroot, logdir) must be writable by
+#     the unprivileged user of the container.
+#
+
+x-default-env: &default-env
+  TZ: Europe/Vienna
+
+x-db-env: &db-env
+  oacs_db_name: ${db_name:-openacs}
+  oacs_db_user: ${db_user:-openacs}
+  oacs_db_host: ${db_host:-postgres}
+  oacs_db_port: ${db_port:-5432}
+  oacs_db_passwordfile: /run/secrets/psql_password
+
+# Secrets are provided from outside (see create-secrets.sh): nothing in the
+# containers generates them, so nothing needs root to write to /run/secrets.
+secrets:
+  psql_password:
+    file: ${secretsdir:-./secrets}/psql_password
+  cluster_secret:
+    file: ${secretsdir:-./secrets}/cluster_secret
+  parameter_secret:
+    file: ${secretsdir:-./secrets}/parameter_secret
+
+services:
+  openacs:
+    # Derived from gustafn/openacs. Expects ./aframe-vr/Dockerfile,
+    # ./aframe-vr/install.xml and ./aframe-vr/start-openacs.sh
+    # (the build context is the ./aframe-vr directory).
+    build:
+      context: ./aframe-vr
+    image: aframe-vr:local
+    restart: unless-stopped
+    depends_on:
+      - postgres
+
+    secrets:
+      - psql_password
+      - cluster_secret
+      - parameter_secret
+
+    volumes:
+      # The following volumes can be named (default) or host paths.
+      # If it is a host path: must exist/ be writable by the container user.
+      - ${hostroot:-oacs_data}:/var/www/openacs
+      - ${logdir:-oacs_log}:/var/www/openacs/log
+
+    ports:
+      # Same port on the host and in the container (see the header).
+      - ${ipaddress:-127.0.0.1}:8000:8000
+      # Example for using (additionally) an IPv6 address
+      #- ${ipv6address:-::1}:8000:8000
+
+    healthcheck:
+        test: ["CMD-SHELL", "curl -s -H \"Host: localhost\" -f http://localhost:8000/SYSTEM/success.tcl || exit 1"]
+        interval: 10s
+        timeout: 5s
+        retries: 5
+
+    environment:
+      <<:
+        - *default-env
+        - *db-env
+      # To preload a library (e.g. jemalloc), add a line such as:
+      #LD_PRELOAD: /usr/lib/x86_64-linux-gnu/libjemalloc.so.2
+      oacs_httpport: 8000
+      oacs_httpsport: ""        # HTTPS disabled: TLS is terminated by the proxy
+      oacs_ipaddress: "::"
+      oacs_loopbackport: ${internal_loopbackport:-8888}
+      oacs_hostname: ${hostname:-localhost}
+      oacs_serverroot: /var/www/openacs
+      oacs_logdir: /var/www/openacs/log
+
+  postgres:
+    image: postgres:18
+    hostname: postgres
+    restart: unless-stopped
+    # Run as the unprivileged postgres user from the start (no root step).
+    user: postgres
+
+    secrets:
+      - psql_password
+
+    environment:
+      <<: *default-env
+      POSTGRES_PASSWORD_FILE: /run/secrets/psql_password
+      POSTGRES_USER: ${db_user:-openacs}
+      POSTGRES_DB: ${db_name:-openacs}
+
+    volumes:
+      - db_data:/var/lib/postgresql
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${db_user:-openacs} --dbname ${db_name:-openacs}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  janus-gateway:
+    # Expects ./janus-gateway/Dockerfile and ./janus-gateway/docker-entrypoint.sh
+    build:
+      context: ./janus-gateway
+      args:
+        JANUS_VERSION: ${janus_version:-master}
+    image: janus-gateway:local
+    hostname: janus
+    restart: unless-stopped
+
+    # The service is called janus-gateway, but the NaviServer revproxy target
+    # (and the notes in the header) use the name "janus": make it resolvable
+    # on the compose network explicitly.
+    networks:
+      default:
+        aliases:
+          - janus
+
+    ports:
+      # Signalling (REST and WebSockets). Fixed host ports, because the browser
+      # must know where to connect (unlike openacs, no ephemeral ports here).
+      - ${ipaddress:-127.0.0.1}:${janus_httpport:-8088}:8088
+      - ${ipaddress:-127.0.0.1}:${janus_wsport:-8188}:8188
+      # Media (RTP/ICE over UDP). Host and container ports MUST be identical,
+      # because Janus advertises its own port in the ICE candidates.
+      # Size the range on the expected number of concurrent PeerConnections
+      # (roughly one UDP port each).
+      - ${ipaddress:-127.0.0.1}:${janus_rtp_port_range:-20000-20199}:${janus_rtp_port_range:-20000-20199}/udp
+
+    environment:
+      <<: *default-env
+      JANUS_RTP_PORT_RANGE: ${janus_rtp_port_range:-20000-20199}
+      JANUS_PUBLIC_IP: ${janus_public_ip:-127.0.0.1}
+      # Optional settings, off by default. Set them here directly (the form
+      # "${VAR:-}" with an empty default is not expanded by podman-compose and
+      # would end up as a literal string in the container).
+      #JANUS_API_SECRET: change-me          # clients must then send it as "apisecret"
+      #JANUS_CORS_ALLOW_ORIGIN: http://localhost:8000   # unset = Janus answers with "*"
+
+    healthcheck:
+      # The image has no curl: test that the HTTP port accepts connections.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8088"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:
+  oacs_data:
+  oacs_log:

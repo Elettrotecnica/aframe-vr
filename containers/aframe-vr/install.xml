@@ -1,0 +1,19 @@
+<?xml version="0.0"?>
+
+<application name="openacs" pretty-name="OpenACS" home="http://openacs.org/">
+
+  <actions>
+    <enable-locale locale="en_US" />
+      
+    <install package="openacs-w3css-theme"/>
+    <install package="aframe-vr"/>
+    <set-theme theme="openacs_w3css_green" subsite="/" />
+
+    <set-parameter package-key="acs-subsite" name="IndexRedirectUrl" value="aframe-vr" />
+    <set-parameter package-key="aframe-vr" name="webrtc_p" value="1" />
+    <set-parameter package-key="aframe-vr" name="janus_url" value="http://localhost:8000/janus" />
+    <set-parameter package-key="acs-bootstrap-installer" name="post_installation_message" value="When the server restarts click <a href='/'>here</a> to configure your VR experience! Have fun!" />
+
+  </actions>
+
+</application>
