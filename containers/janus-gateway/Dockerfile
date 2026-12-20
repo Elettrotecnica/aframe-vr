@@ -105,8 +105,8 @@ COPY --from=build ${JANUS_PREFIX} ${JANUS_PREFIX}
 RUN mkdir -p ${JANUS_PREFIX}/share/janus/recordings \
     && chown janus:janus ${JANUS_PREFIX}/share/janus/recordings
 
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod 0755 /usr/local/bin/docker-entrypoint.sh
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 0755 /usr/local/bin/entrypoint.sh
 
 # Configurable defaults (in Kubernetes: env / Secret / ConfigMap)
 ENV JANUS_PREFIX=${JANUS_PREFIX} \
@@ -128,5 +128,5 @@ USER 10001:10001
 # or with a narrow range in the port mapping.
 EXPOSE 8088/tcp 8188/tcp
 
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD []
