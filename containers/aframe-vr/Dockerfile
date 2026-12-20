@@ -16,10 +16,10 @@ RUN apt-get update && apt-get install -y git make ${SYSTEM_PKGS} \
            https://github.com/openacs/$package.git \
            /var/www/openacs/packages/$package; \
        done \
-    && git clone --depth 1 --branch "main" \
+    && git clone --depth 1 --branch "${BRANCH}" \
          https://github.com/Elettrotecnica/aframe-vr.git \
          /var/www/openacs/packages/aframe-vr \
-    && git clone --depth 1 --branch "${BRANCH}" \
+    && git clone --depth 1 --branch "main" \
          https://github.com/Elettrotecnica/openacs-w3css-theme.git \
          /var/www/openacs/packages/openacs-w3css-theme \
     && /scripts/get-naviserver-modules.sh -m websocket -i \
