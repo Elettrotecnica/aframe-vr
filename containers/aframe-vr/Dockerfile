@@ -6,20 +6,20 @@ ARG OACS_TAG=main
 
 RUN apt-get update && apt-get install -y git make ${SYSTEM_PKGS} \
     && mv /var/www/openacs /var/www/openacs-1 \
-    && git clone --single-branch --branch "${OACS_TAG}" \
+    && git clone --depth 1 --branch "${OACS_TAG}" \
          https://github.com/openacs/openacs-core.git \
          /var/www/openacs \
     && cp -r /var/www/openacs-1/* /var/www/openacs \
     && rm -r /var/www/openacs-1 \
     && for package in file-storage rss-support categories chat general-comments xotcl-core acs-events acs-datetime attachments richtext-ckeditor4 xowiki; do \
-         git clone --single-branch --branch "${OACS_TAG}" \
+         git clone --depth 1 --branch "${OACS_TAG}" \
            https://github.com/openacs/$package.git \
            /var/www/openacs/packages/$package; \
        done \
-    && git clone --single-branch --branch "main" \
+    && git clone --depth 1 --branch "main" \
          https://github.com/Elettrotecnica/aframe-vr.git \
          /var/www/openacs/packages/aframe-vr \
-    && git clone --single-branch --branch "${BRANCH}" \
+    && git clone --depth 1 --branch "${BRANCH}" \
          https://github.com/Elettrotecnica/openacs-w3css-theme.git \
          /var/www/openacs/packages/openacs-w3css-theme \
     && /scripts/get-naviserver-modules.sh -m websocket -i \

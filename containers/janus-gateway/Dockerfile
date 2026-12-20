@@ -51,7 +51,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /usr/local/src
-RUN git clone --single-branch --branch \
+RUN git clone --depth 1 --branch \
       "${JANUS_VERSION}" "${JANUS_REPO}" janus-gateway
 
 WORKDIR /usr/local/src/janus-gateway
