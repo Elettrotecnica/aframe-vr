@@ -838,7 +838,7 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
     //
     const id = this.stringIds ? feed.id : feed.display;
     const entity = document.querySelector(`#${id}, .mediaframe.${id}`);
-    if (entity.object3D) {
+    if (entity && entity.object3D) {
       return entity;
     } else {
       console.warn('Feed does not map to an entity', feed);
@@ -910,32 +910,29 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
 
     console.debug('Feed has left the room, detaching', id, feed);
 
-    const element = this._feedToEntity(feed);
-    if (!element) { return; }
-
-    const remoteTracks = this._getRemoteTracks(feed);
-    for (const track of remoteTracks) {
-      console.debug('removing track from element', element, track);
-      this._removeTrack(element, track);
-    }
-    remoteTracks.length = 0;
-
-    if (this.bitrateTimer[id]) {
-      clearInterval(this.bitrateTimer[id]);
-    }
-    this.bitrateTimer[id] = null;
     delete this.simulcastStarted[id];
     delete this.feeds[id];
     delete this.feedStreams[id];
-    // Send an unsubscribe request
-    const unsubscribe = {
-      request: 'unsubscribe',
-      streams: [{ feed: id }]
-    };
-    if (this.remoteFeed != null) {
-      this.remoteFeed.send({ message: unsubscribe });
-    }
     delete this.subscriptions[id];
+    // Send an unsubscribe request
+    this.remoteFeed?.send({
+      message: {
+        request: 'unsubscribe',
+        streams: [{ feed: id }]
+      }
+    });
+
+    const element = this._feedToEntity(feed);
+    if (!element) { return; }
+
+    const remoteTracks = this.remoteTracks[feed];
+    if (remoteTracks) {
+      for (const track of remoteTracks) {
+        console.debug('removing track from element', element, track);
+        this._removeTrack(element, track);
+      }
+      remoteTracks.length = 0;
+    }
   },
 
   _publishOwnFeed: function () {
@@ -1196,10 +1193,6 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
       oncleanup: function () {
         console.log(' ::: Got a cleanup notification (remote feed) :::');
         for (const i in self.feeds) {
-          if (self.bitrateTimer[i]) {
-            clearInterval(self.bitrateTimer[i]);
-          }
-          self.bitrateTimer[i] = null;
           self.feedStreams[i].simulcastStarted = false;
         }
         self.remoteTracks = {};
@@ -1252,7 +1245,6 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
     this.subStreams = {};
     this.subscriptions = {};
     this.remoteTracks = {};
-    this.bitrateTimer = [];
     this.simulcastStarted = {};
 
     this.creatingSubscription = false;
