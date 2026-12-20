@@ -378,6 +378,7 @@
     const vrScene = document.querySelector('a-scene');
 
     vrScene.addEventListener('loaded', () => {
+	const camera = document.querySelector('a-camera');
 	const websocketConnectionStatusElement = document.querySelector('#websocket-connection-status');
 	vrScene.addEventListener('connectionstatuschange', function (e) {
 	    renderConnectionStatus(websocketConnectionStatusElement, e);
@@ -521,7 +522,6 @@
 	// the camera, where new objects will spawn.
 	//
 	const spawnPositionPlaceholder = new THREE.Object3D();
-	const camera = document.querySelector('a-camera');
 	camera.object3D.add(spawnPositionPlaceholder);
 	spawnPositionPlaceholder.translateZ(-0.5);
 
@@ -609,7 +609,6 @@
 
       </if>
       <if @webrtc_p;literal@ true>
-	const camera = document.querySelector('a-camera');
 	const webRTCStatusElement = document.querySelector('#webrtc-status');
 	const webRTCConnectionStatusElement = document.querySelector('#webrtc-connection-status');
 	const audioMeterElement = document.querySelector('#audiometer');
