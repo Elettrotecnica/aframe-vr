@@ -13,6 +13,10 @@ comes at the very end, in form of an encrypted Ingress or similar.
 
 ## Quickstart
 
+Both [Podman](https://podman.io/) and
+[Docker](https://www.docker.com/) are supported. If you use Docker,
+just replace `podman` with `docker` in the command lines.
+
 ```bash
 
 cd containers
