@@ -187,7 +187,14 @@ window.AFRAME.registerComponent('mediastream-sound', {
     rolloffFactor: { default: 1 },
     emitSoundEvents: {type: 'boolean', default: true}
   },
-
+  events: {
+    'audio-stream-added': function (evt) {
+      this.setMediaStream(evt.detail);
+    },
+    'audio-stream-removed': function (evt) {
+      this.unSetMediaStream();
+    }
+  },
   init: function () {
     //
     // Require a listener on the scene, set to track our camera.
@@ -362,6 +369,15 @@ window.AFRAME.registerComponent('video-texture-target', {
   },
 
   dependencies: ['material'],
+
+  events: {
+    'video-stream-added': function (evt) {
+      this.setMediaStream(evt.detail);
+    },
+    'video-stream-removed': function (evt) {
+      this.clearMediaStream();
+    }
+  },
 
   init() {
     console.log('Init component');
@@ -848,14 +864,9 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
 
   _attachTrack: function (element, track) {
     const stream = new MediaStream([track]);
-    if (track.kind === 'video') {
-      element.setAttribute('video-texture-target', '');
-      element.components['video-texture-target'].setMediaStream(stream);
-    } else if (track.kind === 'audio') {
-      // TODO: right now we assume audio to be positional.
-      element.setAttribute('mediastream-sound', '');
-      element.components['mediastream-sound'].setMediaStream(stream);
-    }
+    element.emit(track.kind === 'video' ?
+                 'video-stream-added' :
+                 'audio-stream-added', stream);
   },
 
   _getRemoteTracks: function (feed) {
@@ -893,12 +904,9 @@ window.AFRAME.registerComponent('janus-videoroom-entity', {
     //
     // Deletes a track from the scene.
     //
-
-    if (track.kind === 'video') {
-      element.components['video-texture-target']?.clearMediaStream();
-    } else {
-      element.components['mediastream-sound']?.unSetMediaStream();
-    }
+    element.emit(track.kind === 'video' ?
+                 'video-stream-removed' :
+                 'audio-stream-removed');
   },
 
   _unsubscribeFrom: function (id) {
