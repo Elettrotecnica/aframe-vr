@@ -245,6 +245,7 @@ window.AFRAME.registerComponent('mediastream-sound', {
     }
 
     this.stream = stream;
+    this.el.emit('audio-stream-added', stream);
   },
 
   unSetMediaStream () {
@@ -263,6 +264,7 @@ window.AFRAME.registerComponent('mediastream-sound', {
     this.audioEventSource = null;
 
     this.stream = null;
+    this.el.emit('audio-stream-removed');
   },
 
   _setPannerProperties () {
