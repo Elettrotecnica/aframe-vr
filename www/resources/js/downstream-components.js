@@ -308,22 +308,12 @@ window.AFRAME.registerComponent('video-texture-target', {
   dependencies: ['material'],
 
   init() {
-    console.log('Init component');
     this.videoTexture = null;
     this.video = null;
     this.stream = null;
   },
 
   setMediaStream(newStream) {
-    if (!this.initialized) {
-      this.el.addEventListener('componentinitialized', (evt) => {
-        if (evt.detail.name === this.name && evt.detail.id === this.id) {
-          this.setMediaStream(stream);
-        }
-      });
-      return;
-    }
-
     if (!this.mesh) {
       const fakeAlphaEnabled = this.data.fakeAlphaEnabled;
       const material = new THREE.ShaderMaterial({
