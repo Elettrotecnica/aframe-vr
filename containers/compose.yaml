@@ -45,8 +45,11 @@
 #   janus_httpport          default: 8088            (host port -> Janus REST API)
 #   janus_wsport            default: 8188            (host port -> Janus WebSockets API)
 #   janus_rtp_port_range    default: 20000-20199     (UDP range for media, published 1:1 on the host)
-#   janus_public_ip         default: 127.0.0.1       (IP the BROWSER uses to reach Janus media;
-#                                                     advertised as ICE candidate)
+#   janus_public_ip         default: 127.0.0.1       (IP the BROWSER uses to reach Janus media; advertised as ICE
+#                                                     candidate. webRTC spec says loopback interfaces MUST NOT be
+#                                                     advertised as ICE candidates, even if some browsers allow to relax
+#                                                     this for test purposes, so this should be set to an actual
+#                                                     non-loopback IP address for the host for ICE to work.)
 #
 # Optional Janus settings without a variable (JANUS_API_SECRET and
 # JANUS_CORS_ALLOW_ORIGIN) are commented out in the janus-gateway service.
@@ -182,7 +185,7 @@ services:
       # because Janus advertises its own port in the ICE candidates.
       # Size the range on the expected number of concurrent PeerConnections
       # (roughly one UDP port each).
-      - ${ipaddress:-127.0.0.1}:${janus_rtp_port_range:-20000-20199}:${janus_rtp_port_range:-20000-20199}/udp
+      - ${janus_public_ip:-127.0.0.1}:${janus_rtp_port_range:-20000-20199}:${janus_rtp_port_range:-20000-20199}/udp
 
     environment:
       <<: *default-env
