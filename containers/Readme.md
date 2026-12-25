@@ -53,13 +53,13 @@ Have fun in VR!
 
 ### A note on ICE candidates
 
-Notice that setting the Janus public IP is to something different than
+Notice that setting the Janus public IP to something different than
 the default 127.0.0.1 is de-facto mandatory for Janus to advertise a
 valid ICE candidate. According to the
 [RFC](https://www.rfc-editor.org/info/rfc8445/#section-5.1.1.1),
 loopback addresses MUST NOT be advertised as such.
 
-To start the compose specifying a pblic IP for Janus, you can do this:
+To start the compose specifying a public IP for Janus, you can do this:
 
 ```bash
 
